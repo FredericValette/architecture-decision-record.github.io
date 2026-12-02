@@ -1,6 +1,6 @@
 ## Comment commencer à utiliser les ADR avec des outils
 
-- [MySpec](https://myspec.dev) — Plateforme automatisée de spécification et de décision d’architecture qui structure la constitution du projet, l’architecture technique et les ADR en Markdown propre, servi via MCP.
+- [GitHub Spec Kit](https://github.com/github/spec-kit) — Boîte à outils open source de GitHub pour le développement piloté par les spécifications avec des agents de programmation IA.
 
 Vous pouvez commencer à utiliser les ADR avec des outils de la manière qui vous convient.
 
