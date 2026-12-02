@@ -1,4 +1,86 @@
-# Architecture Decision Record — website
+# Architecture Decision Record — website local
+
+
+
+
+```mermaid
+flowchart LR
+    User["Benutzergerät"]
+
+    subgraph Access["Zero-Trust-Zugriff"]
+        IdP["Identity Provider<br/>MFA · Gerätestatus"]
+        ZTNA["ZTNA Access Proxy<br/>Identitäts- und Kontextprüfung"]
+        IdP -->|"Identität und Richtlinien"| ZTNA
+    end
+
+    User --> ZTNA
+
+    subgraph Web["Tier 1 — Web"]
+        WAF["WAF"]
+        WebServer["Webserver<br/>Präsentation / Reverse Proxy"]
+        WAF --> WebServer
+    end
+
+    ZTNA --> WAF
+
+    subgraph App["Tier 2 — Anwendung"]
+        AppServer["Application Server<br/>Geschäftslogik"]
+        ODBClient["ODB-Client<br/>Partition / Knoten ermitteln"]
+        AppServer --> ODBClient
+    end
+
+    WebServer -->|"mTLS · nur erlaubte Verbindungen"| AppServer
+
+    subgraph Data["Tier 3 — Daten: dezentrale Objektdatenbank"]
+        DBPEP["Policy Enforcement Point<br/>Dienstidentität · Least Privilege"]
+
+        subgraph NodeA["ODB-Knoten A"]
+            A["Partition P1 · primär<br/>Partition P2 · Replikat"]
+        end
+
+        subgraph NodeB["ODB-Knoten B"]
+            B["Partition P2 · primär<br/>Partition P1 · Replikat"]
+        end
+
+        DBPEP -->|"Autorisierter Zugriff"| A
+        DBPEP -->|"Autorisierter Zugriff"| B
+        A <-->|"Replikation · mTLS<br/>Strategie gemäß ADR-006"| B
+    end
+
+    ODBClient -->|"mTLS · Workload-Identität"| DBPEP
+
+    subgraph Decisions["Zugehörige ADRs"]
+        ADR1["ADR-001<br/>Drei-Tier-Architektur"]
+        ADR2["ADR-002<br/>ZTNA und WAF als Zugangspfad"]
+        ADR3["ADR-003<br/>Identität, MFA und Gerätestatus"]
+        ADR4["ADR-004<br/>mTLS und Workload-Identitäten"]
+        ADR5["ADR-005<br/>Datenbank isolieren und Zugriff begrenzen"]
+        ADR6["ADR-006<br/>Partitionierung, Replikation und Konsistenz"]
+        ADR7["ADR-007<br/>HTML-SPA als Web-Frontend"]
+    end
+
+    ADR1 -. ordnet dem Web-Tier zu .-> WebServer
+    ADR1 -. ordnet dem Anwendungs-Tier zu .-> AppServer
+    ADR1 -. ordnet dem Daten-Tier zu .-> DBPEP
+
+    ADR2 -. kontrolliert Anwendungszugriff .-> ZTNA
+    ADR2 -. schützt Web-Einstieg .-> WAF
+
+    ADR3 -. prüft Identität, MFA und Gerätestatus .-> IdP
+
+    ADR4 -. nutzt Workload-Identität und mTLS .-> ODBClient
+    ADR4 -. prüft Dienstidentität und Berechtigung .-> DBPEP
+
+    ADR5 -. setzt Zugriffsbeschränkungen durch .-> DBPEP
+    ADR5 -. schützt isolierten Datenbankknoten .-> A
+    ADR5 -. schützt isolierten Datenbankknoten .-> B
+
+    ADR6 -. legt Partition und Replikatrollen fest .-> A
+    ADR6 -. legt Replikation und Konsistenzregeln fest .-> B
+
+    ADR7 -. Webserver liefert SPA-Dateien aus .-> WebServer
+    ADR7 -. SPA nutzt Anwendungs-APIs .-> AppServer
+```
 
 The published website for the [Architecture Decision
 Record](https://github.com/architecture-decision-record/architecture-decision-record)
