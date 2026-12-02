@@ -1,6 +1,6 @@
 ## Erste Schritte mit ADRs und Werkzeugen
 
-- [MySpec](https://myspec.dev) — Automatisierte Spezifikations- und Architekturentscheidungsplattform, die Projektverfassung, technische Architektur und ADRs in sauberem Markdown strukturiert, das über MCP bereitgestellt wird.
+- [GitHub Spec Kit](https://github.com/github/spec-kit) — Open-Source-Toolkit von GitHub für die spezifikationsgesteuerte Entwicklung mit KI-Coding-Agenten.
 
 Sie können mit ADRs und Werkzeugen auf jede beliebige Weise beginnen.
 
